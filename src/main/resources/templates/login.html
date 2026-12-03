@@ -19,7 +19,8 @@
     <form th:action="@{/login}" method="post" class="d-grid gap-3">
         <div class="field">
             <label for="username">Usuario</label>
-            <input id="username" name="username" class="form-control" autocomplete="username" autofocus required>
+            <input id="username" name="username" class="form-control" autocomplete="username"
+                   autocapitalize="none" autocorrect="off" spellcheck="false" autofocus required>
         </div>
         <div class="field">
             <label for="password">Contraseña</label>
@@ -33,6 +34,21 @@
         <button class="btn btn-accent btn-lg" type="submit">Entrar</button>
     </form>
 </main>
-<script th:src="@{/js/login.js}"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var boton = document.getElementById('verClave');
+      var campo = document.getElementById('password');
+      if (!boton || !campo) return;
+      boton.addEventListener('click', function () {
+        var estabaOculta = campo.type === 'password';
+        campo.type = estabaOculta ? 'text' : 'password';
+        boton.querySelector('.txt').textContent = estabaOculta ? 'Ocultar' : 'Ver';
+        var icono = boton.querySelector('i');
+        if (icono) icono.className = estabaOculta ? 'bi bi-eye-slash' : 'bi bi-eye';
+        campo.focus();
+      });
+    });
+</script>
 </body>
 </html>
