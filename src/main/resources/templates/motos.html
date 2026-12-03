@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Motos · Parqueadero</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/motos.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: nav('motos')}"></th:block>
+
+<main class="app-main">
+    <div class="page-head">
+        <div>
+            <h1>Motos</h1>
+            <div class="page-sub">
+                <span th:text="${activas}">0</span> activas ·
+                <span th:text="${pausadas}">0</span> pausadas
+            </div>
+        </div>
+        <a class="btn btn-accent" th:href="@{/motos/nueva}"><i class="bi bi-plus-lg"></i> Registrar moto</a>
+    </div>
+
+    <div class="notice notice-ok" data-autodismiss th:if="${mensaje}">
+        <i class="bi bi-check-circle"></i><span th:text="${mensaje}"></span></div>
+    <div class="notice notice-bad" data-autodismiss th:if="${error}">
+        <i class="bi bi-exclamation-triangle"></i><span th:text="${error}"></span></div>
+
+    <div class="toolbar">
+        <form class="search" id="formBuscar" th:action="@{/motos}" method="get">
+            <i class="bi bi-search"></i>
+            <input id="buscar" name="q" th:value="${q}" class="form-control" type="search"
+                   placeholder="Buscar por placa, nombre o celular" autocomplete="off">
+            <button class="btn btn-ink" type="submit">Buscar</button>
+        </form>
+        <div class="chips">
+            <button type="button" class="chip is-on" data-filtro="todos">Todos</button>
+            <button type="button" class="chip" data-filtro="danger">Morosos</button>
+            <button type="button" class="chip" data-filtro="warning">Por vencer</button>
+            <button type="button" class="chip" data-filtro="success">Al día</button>
+            <button type="button" class="chip" data-filtro="paused">Pausadas</button>
+        </div>
+    </div>
+
+    <div class="tbl-wrap">
+        <table class="tbl table-stack">
+            <thead>
+            <tr><th>Placa</th><th>Cliente</th><th>Plan</th><th>Ingreso</th><th>Vence</th>
+                <th>Valor</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${filas}" th:data-estado="${f.clase}" th:classappend="${f.pausada} ? 'is-paused'"
+                th:data-buscar="${f.placa + ' ' + f.cliente + ' ' + (f.telefono != null ? f.telefono : '')}">
+                <td data-label="Placa"><span class="placa" th:text="${f.placa}"></span></td>
+                <td data-label="Cliente">
+                    <div th:text="${f.cliente}"></div>
+                    <small class="muted" th:text="${f.telefono}"></small>
+                </td>
+                <td data-label="Plan" th:text="${f.tipo}"></td>
+                <td data-label="Ingreso" th:text="${#temporals.format(f.fechaIngreso, 'dd/MM/yyyy')}"></td>
+                <td data-label="Vence" th:text="${#temporals.format(f.vencimiento, 'dd/MM/yyyy')}"></td>
+                <td data-label="Valor"
+                    th:text="${'$ ' + #numbers.formatDecimal(f.valor, 0, 'POINT', 0, 'COMMA')}"></td>
+                <td data-label="Estado">
+                    <div>
+                        <span class="tag" th:classappend="${'tag-' + f.clase}" th:text="${f.estado}"></span>
+                        <small class="mora d-block" th:if="${f.diasMora > 0}"
+                               th:text="${f.diasMora + ' días de mora'}"></small>
+                        <small class="muted d-block" th:if="${f.pausada and f.fechaRetiro != null}"
+                               th:text="${'Retirada el ' + #temporals.format(f.fechaRetiro, 'dd/MM/yyyy')}"></small>
+                    </div>
+                </td>
+                <td class="cell-actions"><th:block th:replace="~{fragments/layout :: acciones(${f})}"></th:block></td>
+            </tr>
+            <tr class="empty-row" th:if="${#lists.isEmpty(filas)}">
+                <td colspan="8">No hay motos para mostrar.</td></tr>
+            <tr class="empty-row" id="sinResultados" hidden>
+                <td colspan="8">Ninguna moto coincide con la búsqueda o el filtro.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var chips = document.querySelectorAll('[data-filtro]');
+      var filas = Array.prototype.slice.call(document.querySelectorAll('tr[data-estado]'));
+      var vacio = document.getElementById('sinResultados');
+      var buscar = document.getElementById('buscar');
+      var formBuscar = document.getElementById('formBuscar');
+      var filtro = 'todos';
+
+      function norm(t) {
+        return (t || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function cumpleEstado(estado) {
+        return filtro === 'todos' ? estado !== 'paused' : estado === filtro;
+      }
+
+      chips.forEach(function (chip) {
+        var f = chip.dataset.filtro;
+        var n = filas.filter(function (r) {
+          return f === 'todos' ? r.dataset.estado !== 'paused' : r.dataset.estado === f;
+        }).length;
+        var span = document.createElement('span');
+        span.className = 'chip-n';
+        span.textContent = ' ' + n;
+        chip.appendChild(span);
+      });
+
+      function aplicar() {
+        var q = norm(buscar ? buscar.value.trim() : '');
+        var visibles = 0;
+        filas.forEach(function (r) {
+          var okTexto = !q || norm(r.dataset.buscar).indexOf(q) !== -1;
+          var mostrar = cumpleEstado(r.dataset.estado) && okTexto;
+          r.hidden = !mostrar;
+          if (mostrar) visibles++;
+        });
+        if (vacio) vacio.hidden = filas.length === 0 || visibles !== 0;
+      }
+
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          chips.forEach(function (c) { c.classList.remove('is-on'); });
+          chip.classList.add('is-on');
+          filtro = chip.dataset.filtro;
+          aplicar();
+        });
+      });
+
+      if (buscar) buscar.addEventListener('input', aplicar);
+      if (formBuscar) formBuscar.addEventListener('submit', function (e) { e.preventDefault(); aplicar(); });
+
+      aplicar();
+    });
+</script>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registrar pago · Parqueadero</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/forms.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: nav('motos')}"></th:block>
+
+<main class="app-main">
+    <div class="page-head">
+        <div>
+            <h1>Registrar pago</h1>
+            <div class="page-sub">El vencimiento avanza desde la fecha actual de la mensualidad</div>
+        </div>
+    </div>
+
+    <form id="pagoForm" class="form-grid" th:action="@{/pagos}" method="post" data-once
+          th:data-valor="${s.valor}" th:data-vence="${s.fechaVencimiento}" th:data-tipo="${s.tipo}">
+        <input type="hidden" name="suscripcionId" th:value="${s.id}">
+
+        <section class="form-card client-card">
+            <div>
+                <span class="placa" th:text="${s.moto.placa}"></span>
+                <div class="nombre mt-2" th:text="${s.moto.cliente.nombre}"></div>
+            </div>
+            <div class="text-md-end">
+                <div class="muted">Plan <strong th:text="${s.tipo}"></strong></div>
+                <div class="muted">Vence <strong
+                        th:text="${#temporals.format(s.fechaVencimiento, 'dd/MM/yyyy')}"></strong></div>
+            </div>
+        </section>
+
+        <section class="form-card">
+            <div class="row g-3">
+                <div class="col-12 field">
+                    <label for="cantidad">Periodos a pagar</label>
+                    <div class="stepper">
+                        <button type="button" class="btn btn-outline-ink" data-step="-1" data-target="cantidad"
+                                aria-label="Menos">−</button>
+                        <input class="form-control text-center" type="number" id="cantidad" name="cantidad"
+                               min="1" value="1">
+                        <button type="button" class="btn btn-outline-ink" data-step="1" data-target="cantidad"
+                                aria-label="Más">+</button>
+                    </div>
+                </div>
+                <div class="col-12 field">
+                    <label>Método de pago</label>
+                    <div class="seg" role="radiogroup">
+                        <div class="seg-item" th:each="m, st : ${metodos}">
+                            <input type="radio" class="seg-input" name="metodo" th:id="${'metodo' + st.index}"
+                                   th:value="${m}" th:checked="${st.first}">
+                            <label class="seg-label" th:for="${'metodo' + st.index}" th:text="${m}"></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 field">
+                    <label for="referencia">Referencia (opcional)</label>
+                    <input class="form-control" id="referencia" name="referencia"
+                           placeholder="Ej. número de comprobante Nequi">
+                </div>
+            </div>
+        </section>
+
+        <aside class="summary">
+            <div class="summary-row"><span>Total a cobrar</span><strong class="big" id="resTotal">$ 0</strong></div>
+            <div class="summary-row"><span>Nuevo vencimiento</span><strong id="resNuevo">—</strong></div>
+            <div class="summary-warn" id="resAviso" hidden>
+                <i class="bi bi-exclamation-triangle"></i> Con este pago seguirá en mora.</div>
+        </aside>
+
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <a class="btn btn-outline-ink" th:href="@{/motos}">Cancelar</a>
+            <button class="btn btn-accent btn-lg" type="submit">Confirmar pago</button>
+        </div>
+    </form>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/pago-form.js}"></script>
+</body>
+</html>

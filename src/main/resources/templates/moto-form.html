@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registrar moto · Parqueadero</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/forms.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: nav('nueva')}"></th:block>
+
+<main class="app-main">
+    <div class="page-head">
+        <div>
+            <h1>Registrar moto</h1>
+            <div class="page-sub">Cliente, plan y primer pago en un solo paso</div>
+        </div>
+    </div>
+
+    <div class="notice notice-bad" th:if="${#fields.hasErrors('${form.*}')}">
+        <i class="bi bi-exclamation-triangle"></i>
+        <div><div th:each="e : ${#fields.errors('${form.*}')}" th:text="${e}"></div></div>
+    </div>
+
+    <form id="registroForm" class="form-grid" th:action="@{/motos}" th:object="${form}" method="post" data-once>
+
+        <section class="form-card">
+            <h2>Cliente</h2>
+            <div class="row g-3">
+                <div class="col-12 field">
+                    <label for="nombre">Nombre completo</label>
+                    <input class="form-control" th:field="*{nombre}" autocomplete="off">
+                </div>
+                <div class="col-6 field">
+                    <label for="telefono">Celular</label>
+                    <input class="form-control" type="tel" inputmode="numeric" th:field="*{telefono}">
+                </div>
+                <div class="col-6 field">
+                    <label for="documento">Documento</label>
+                    <input class="form-control" inputmode="numeric" th:field="*{documento}">
+                </div>
+            </div>
+        </section>
+
+        <section class="form-card">
+            <h2>Moto y plan</h2>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 field">
+                    <label for="placa">Placa</label>
+                    <input class="form-control input-placa" th:field="*{placa}" data-placa maxlength="7"
+                           autocomplete="off">
+                </div>
+                <div class="col-12 col-sm-6 field">
+                    <label for="fechaIngreso">Fecha de ingreso</label>
+                    <input class="form-control" type="date" th:field="*{fechaIngreso}">
+                </div>
+                <div class="col-12 field">
+                    <label>Plan</label>
+                    <div class="seg" role="radiogroup">
+                        <div class="seg-item" th:each="t : ${tipos}">
+                            <input type="radio" class="seg-input" th:field="*{tipo}" th:value="${t}">
+                            <label class="seg-label" th:for="${#ids.prev('tipo')}" th:text="${t}"></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 field">
+                    <label for="valor">Valor por periodo</label>
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input class="form-control" type="number" inputmode="numeric" min="0" step="1"
+                               th:field="*{valor}">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-card">
+            <h2>Primer pago</h2>
+            <div class="row g-3">
+                <div class="col-12 field">
+                    <label for="cantidad">Periodos que paga ahora</label>
+                    <div class="stepper">
+                        <button type="button" class="btn btn-outline-ink" data-step="-1" data-target="cantidad"
+                                aria-label="Menos">−</button>
+                        <input class="form-control text-center" type="number" min="1" th:field="*{cantidad}">
+                        <button type="button" class="btn btn-outline-ink" data-step="1" data-target="cantidad"
+                                aria-label="Más">+</button>
+                    </div>
+                </div>
+                <div class="col-12 field">
+                    <label>Método de pago</label>
+                    <div class="seg" role="radiogroup">
+                        <div class="seg-item" th:each="m : ${metodos}">
+                            <input type="radio" class="seg-input" th:field="*{metodo}" th:value="${m}">
+                            <label class="seg-label" th:for="${#ids.prev('metodo')}" th:text="${m}"></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 field">
+                    <label for="referencia">Referencia (opcional)</label>
+                    <input class="form-control" th:field="*{referencia}" placeholder="Ej. número de comprobante Nequi">
+                </div>
+            </div>
+        </section>
+
+        <aside class="summary">
+            <div class="summary-row"><span>Total a cobrar</span><strong class="big" id="resTotal">$ 0</strong></div>
+            <div class="summary-row"><span>Queda al día hasta</span><strong id="resHasta">—</strong></div>
+        </aside>
+
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <a class="btn btn-outline-ink" th:href="@{/motos}">Cancelar</a>
+            <button class="btn btn-accent btn-lg" type="submit">Guardar registro</button>
+        </div>
+    </form>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/moto-form.js}"></script>
+</body>
+</html>

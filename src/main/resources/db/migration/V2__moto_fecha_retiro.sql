@@ -1,0 +1,1 @@
+ALTER TABLE moto ADD COLUMN fecha_retiro DATE;

@@ -1,0 +1,13 @@
+.toolbar { display: flex; flex-direction: column; gap: .75rem; margin-bottom: 1rem; }
+.search { position: relative; display: flex; gap: .5rem; }
+.search i { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.search .form-control { flex: 1; padding-left: 2.3rem; }
+.chips { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .2rem; }
+.chip { white-space: nowrap; border: 1px solid #cfc9bb; background: #fff; border-radius: 999px;
+        padding: .4rem .95rem; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.chip.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
+@media (min-width: 768px) {
+  .toolbar { flex-direction: row; justify-content: space-between; align-items: center; }
+  .search { width: 360px; }
+}
+.chip-n { opacity: .65; font-weight: 500; }

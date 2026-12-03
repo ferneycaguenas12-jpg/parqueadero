@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel · Parqueadero</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: nav('panel')}"></th:block>
+
+<main class="app-main">
+    <div class="page-head">
+        <div>
+            <h1>Panel</h1>
+            <div class="page-sub" id="fechaHoy"></div>
+        </div>
+        <a class="btn btn-accent" th:href="@{/motos/nueva}"><i class="bi bi-plus-lg"></i> Registrar moto</a>
+    </div>
+
+    <div class="notice notice-ok" data-autodismiss th:if="${mensaje}">
+        <i class="bi bi-check-circle"></i><span th:text="${mensaje}"></span></div>
+
+    <section class="stats">
+        <div class="stat ok"><div class="label">Al día</div>
+            <div class="num" th:data-count="${alDia}" th:text="${alDia}">0</div></div>
+        <div class="stat warn"><div class="label">Por vencer (3 días)</div>
+            <div class="num" th:data-count="${porVencer}" th:text="${porVencer}">0</div></div>
+        <div class="stat bad"><div class="label">Morosos</div>
+            <div class="num" th:data-count="${morosos}" th:text="${morosos}">0</div></div>
+        <div class="stat money"><div class="label">Ingresos del mes</div>
+            <div class="num num-money"
+                 th:text="${'$ ' + #numbers.formatDecimal(ingresosMes, 0, 'POINT', 0, 'COMMA')}">$ 0</div></div>
+    </section>
+
+    <h2 class="section-title">Morosos <span class="count" th:text="${morosos}">0</span></h2>
+    <div class="tbl-wrap">
+        <table class="tbl table-stack">
+            <thead><tr><th>Placa</th><th>Cliente</th><th>Venció</th><th>Mora</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="f : ${listaMorosos}">
+                <td data-label="Placa"><span class="placa" th:text="${f.placa}"></span></td>
+                <td data-label="Cliente" th:text="${f.cliente}"></td>
+                <td data-label="Venció" th:text="${#temporals.format(f.vencimiento, 'dd/MM/yyyy')}"></td>
+                <td data-label="Mora"><span class="mora" th:text="${f.diasMora + ' días'}"></span></td>
+                <td class="cell-actions"><th:block th:replace="~{fragments/layout :: acciones(${f})}"></th:block></td>
+            </tr>
+            <tr class="empty-row" th:if="${#lists.isEmpty(listaMorosos)}">
+                <td colspan="5">Sin morosos. Todo en orden.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="section-title">Próximos vencimientos <span class="count" th:text="${porVencer}">0</span></h2>
+    <div class="tbl-wrap">
+        <table class="tbl table-stack">
+            <thead><tr><th>Placa</th><th>Cliente</th><th>Vence</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="f : ${listaPorVencer}">
+                <td data-label="Placa"><span class="placa" th:text="${f.placa}"></span></td>
+                <td data-label="Cliente" th:text="${f.cliente}"></td>
+                <td data-label="Vence" th:text="${#temporals.format(f.vencimiento, 'dd/MM/yyyy')}"></td>
+                <td class="cell-actions"><th:block th:replace="~{fragments/layout :: acciones(${f})}"></th:block></td>
+            </tr>
+            <tr class="empty-row" th:if="${#lists.isEmpty(listaPorVencer)}">
+                <td colspan="4">Nada por vencer en los próximos 3 días.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>

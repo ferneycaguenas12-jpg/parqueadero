@@ -1,0 +1,28 @@
+.form-grid { display: grid; gap: 1rem; max-width: 760px; }
+.form-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.1rem 1.2rem; }
+.form-card h2 { font-size: 1.3rem; margin: 0 0 .9rem; }
+.input-placa { font-family: var(--font-display); font-size: 1.7rem; letter-spacing: 4px; text-align: center;
+               background: #f7d531; border: 2px solid #111; color: #111; font-weight: 700; padding: .3rem; }
+.input-placa:focus { background: #fbe05a; border-color: #111; }
+
+.seg { display: flex; border: 1px solid #cfc9bb; border-radius: var(--radius); overflow: hidden; background: #fff; }
+.seg-item { flex: 1; position: relative; }
+.seg-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.seg-label { display: block; text-align: center; padding: .65rem .4rem; margin: 0; font-weight: 700;
+             font-size: .8rem; letter-spacing: .6px; color: var(--muted); border-right: 1px solid #e6e1d4; }
+.seg-item:last-child .seg-label { border-right: 0; }
+.seg-input:checked + .seg-label { background: var(--ink); color: #fff; }
+.seg-input:focus-visible + .seg-label { outline: 3px solid rgba(233,168,32,.6); outline-offset: -3px; }
+
+.stepper { display: flex; gap: .5rem; }
+.stepper .form-control { max-width: 110px; font-weight: 700; font-size: 1.2rem; }
+.stepper .btn { width: 48px; font-size: 1.3rem; line-height: 1; }
+
+.summary { background: var(--ink); color: #fff; border-radius: var(--radius); padding: 1rem 1.1rem; }
+.summary-row { display: flex; justify-content: space-between; align-items: baseline; padding: .25rem 0; color: #cfd6dd; }
+.summary-row strong { color: #fff; font-variant-numeric: tabular-nums; }
+.summary-row .big { font-family: var(--font-display); font-size: 2.1rem; color: var(--accent); }
+.summary-warn { margin-top: .5rem; padding-top: .6rem; border-top: 1px solid var(--ink-2); color: #ffd58a; font-size: .9rem; }
+
+.client-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.client-card .nombre { font-size: 1.1rem; font-weight: 600; }
