@@ -56,7 +56,7 @@ public class RegistroService {
 
         BigDecimal monto = f.getValor().multiply(BigDecimal.valueOf(f.getCantidad()));
         pagoService.registrarPago(s.getId(), f.getCantidad(), monto,
-                f.getMetodo(), f.getReferencia());
+                f.getMetodo(), f.getReferencia(), f.getFechaPago());
         return m;
     }
 }

@@ -22,8 +22,18 @@ public class PagoService {
     @Transactional
     public Pago registrarPago(Long suscripcionId, int cantidad, BigDecimal monto,
                               Enums.MetodoPago metodo, String referencia) {
+        return registrarPago(suscripcionId, cantidad, monto, metodo, referencia, LocalDate.now());
+    }
+
+    @Transactional
+    public Pago registrarPago(Long suscripcionId, int cantidad, BigDecimal monto,
+                              Enums.MetodoPago metodo, String referencia, LocalDate fechaPago) {
         if (cantidad < 1) {
             throw new IllegalArgumentException("La cantidad debe ser mayor a 0");
+        }
+        LocalDate fecha = fechaPago == null ? LocalDate.now() : fechaPago;
+        if (fecha.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("La fecha del pago no puede ser futura");
         }
 
         Suscripcion s = suscripcionRepository.findById(suscripcionId)
@@ -44,7 +54,7 @@ public class PagoService {
         Pago pago = new Pago();
         pago.setSuscripcion(s);
         pago.setMonto(monto);
-        pago.setFecha(LocalDate.now());
+        pago.setFecha(fecha);
         pago.setMetodo(metodo);
         pago.setReferencia(referencia);
         pago.setEstado(Enums.EstadoPago.CONFIRMADO);

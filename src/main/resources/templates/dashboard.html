@@ -28,9 +28,14 @@
             <div class="num" th:data-count="${porVencer}" th:text="${porVencer}">0</div></div>
         <div class="stat bad"><div class="label">Morosos</div>
             <div class="num" th:data-count="${morosos}" th:text="${morosos}">0</div></div>
-        <div class="stat money"><div class="label">Ingresos del mes</div>
+        <a class="stat money stat-link" th:href="@{/ingresos}">
+            <div class="label">Recaudado este mes</div>
             <div class="num num-money"
-                 th:text="${'$ ' + #numbers.formatDecimal(ingresosMes, 0, 'POINT', 0, 'COMMA')}">$ 0</div></div>
+                 th:text="${'$ ' + #numbers.formatDecimal(ingresosMes, 0, 'POINT', 0, 'COMMA')}">$ 0</div>
+            <div class="sub">Corresponde al mes:
+                <strong th:text="${'$ ' + #numbers.formatDecimal(devengadoMes, 0, 'POINT', 0, 'COMMA')}"></strong>
+                · ver detalle</div>
+        </a>
     </section>
 
     <h2 class="section-title">Morosos <span class="count" th:text="${morosos}">0</span></h2>

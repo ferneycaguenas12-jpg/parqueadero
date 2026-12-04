@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ingresos · Parqueadero</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/ingresos.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: nav('ingresos')}"></th:block>
+
+<main class="app-main">
+    <div class="page-head">
+        <div>
+            <h1>Ingresos</h1>
+            <div class="page-sub" th:text="${etiqueta}">Mes</div>
+        </div>
+        <form class="month-nav" th:action="@{/ingresos}" method="get">
+            <a class="btn btn-outline-ink" th:href="@{/ingresos(mes=${anterior})}"
+               aria-label="Mes anterior"><i class="bi bi-chevron-left"></i></a>
+            <input type="month" name="mes" class="form-control" th:value="${mes}"
+                   onchange="this.form.submit()">
+            <a class="btn btn-outline-ink" th:href="@{/ingresos(mes=${siguiente})}"
+               aria-label="Mes siguiente"><i class="bi bi-chevron-right"></i></a>
+        </form>
+    </div>
+
+    <section class="stats stats-two">
+        <div class="stat money">
+            <div class="label">Recaudado en el mes</div>
+            <div class="num num-money"
+                 th:text="${'$ ' + #numbers.formatDecimal(detalle.recaudadoMes, 0, 'POINT', 0, 'COMMA')}">$ 0</div>
+            <div class="sub">Pagos hechos en este mes, completos.</div>
+        </div>
+        <div class="stat ok">
+            <div class="label">Corresponde al mes</div>
+            <div class="num num-money"
+                 th:text="${'$ ' + #numbers.formatDecimal(detalle.devengadoMes, 0, 'POINT', 0, 'COMMA')}">$ 0</div>
+            <div class="sub">Cada pago repartido por los días que cubre.</div>
+        </div>
+    </section>
+
+    <div class="notice">
+        <i class="bi bi-info-circle"></i>
+        <div>Ejemplo: $60.000 pagados el 28 de noviembre por un mes cubren 30 días.
+            Quedan $6.000 en noviembre (3 días) y $54.000 en diciembre (27 días).</div>
+    </div>
+
+    <h2 class="section-title">Pagos de <span th:text="${etiqueta}">este mes</span>
+        <span class="count" th:text="${#lists.size(detalle.lineas)}">0</span></h2>
+    <div class="tbl-wrap">
+        <table class="tbl table-stack">
+            <thead>
+            <tr><th>Placa</th><th>Cliente</th><th>Pagó el</th><th>Periodo cubierto</th>
+                <th>Monto</th><th>Este mes</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="l : ${detalle.lineas}">
+                <td data-label="Placa"><span class="placa" th:text="${l.placa}"></span></td>
+                <td data-label="Cliente">
+                    <div th:text="${l.cliente}"></div>
+                    <small class="muted" th:text="${l.metodo}"></small>
+                </td>
+                <td data-label="Pagó el" th:text="${#temporals.format(l.fechaPago, 'dd/MM/yyyy')}"></td>
+                <td data-label="Periodo"
+                    th:text="${#temporals.format(l.desde, 'dd/MM/yyyy') + ' → ' + #temporals.format(l.hasta, 'dd/MM/yyyy')}"></td>
+                <td data-label="Monto"
+                    th:text="${'$ ' + #numbers.formatDecimal(l.monto, 0, 'POINT', 0, 'COMMA')}"></td>
+                <td data-label="Este mes" class="fw-bold"
+                    th:text="${'$ ' + #numbers.formatDecimal(l.parteMes, 0, 'POINT', 0, 'COMMA')}"></td>
+            </tr>
+            <tr class="empty-row" th:if="${#lists.isEmpty(detalle.lineas)}">
+                <td colspan="6">No hay pagos para este mes.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="section-title">Mes por mes</h2>
+    <div class="tbl-wrap">
+        <table class="tbl table-stack">
+            <thead><tr><th>Mes</th><th>Recaudado</th><th>Corresponde al mes</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${detalle.resumenes}" th:classappend="${r.mes == mes} ? 'is-sel'">
+                <td data-label="Mes"><a class="mes-link" th:href="@{/ingresos(mes=${r.mes})}"
+                                        th:text="${r.etiqueta}"></a></td>
+                <td data-label="Recaudado"
+                    th:text="${'$ ' + #numbers.formatDecimal(r.recaudado, 0, 'POINT', 0, 'COMMA')}"></td>
+                <td data-label="Corresponde"
+                    th:text="${'$ ' + #numbers.formatDecimal(r.devengado, 0, 'POINT', 0, 'COMMA')}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

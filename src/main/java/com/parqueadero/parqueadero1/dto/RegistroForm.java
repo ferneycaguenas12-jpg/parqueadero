@@ -33,6 +33,10 @@ public class RegistroForm {
     @Positive(message = "El valor debe ser mayor a 0")
     private BigDecimal valor;
 
+    @NotNull(message = "La fecha del pago es obligatoria")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate fechaPago = LocalDate.now();
+
     @Min(value = 1, message = "Debe pagar al menos 1 periodo")
     private int cantidad = 1;
 

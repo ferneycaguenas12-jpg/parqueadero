@@ -47,6 +47,11 @@
                     </div>
                 </div>
                 <div class="col-12 field">
+                    <label for="fechaPago">Fecha del pago</label>
+                    <input type="date" class="form-control" id="fechaPago" name="fechaPago"
+                           th:value="${hoy}" th:max="${hoy}">
+                </div>
+                <div class="col-12 field">
                     <label>Método de pago</label>
                     <div class="seg" role="radiogroup">
                         <div class="seg-item" th:each="m, st : ${metodos}">

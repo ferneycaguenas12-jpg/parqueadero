@@ -10,3 +10,6 @@
 .stat.warn { border-left-color: var(--accent); }
 .stat.bad { border-left-color: var(--bad); }
 .stat.money { border-left-color: var(--ink); }
+
+.stat-link { display: block; }
+.stat .sub { font-size: .8rem; color: var(--muted); margin-top: .25rem; }

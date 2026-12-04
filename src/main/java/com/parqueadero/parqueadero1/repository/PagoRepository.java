@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 public interface PagoRepository extends JpaRepository<Pago, Long> {
 
@@ -17,4 +18,10 @@ public interface PagoRepository extends JpaRepository<Pago, Long> {
     BigDecimal sumarIngresos(@Param("desde") LocalDate desde,
                              @Param("hasta") LocalDate hasta,
                              @Param("estado") EstadoPago estado);
+
+    List<Pago> findBySuscripcionIdOrderByIdDesc(Long suscripcionId);
+
+    @Query("select p from Pago p join fetch p.suscripcion s join fetch s.moto m " +
+            "join fetch m.cliente where p.estado = :estado order by p.fecha, p.id")
+    List<Pago> confirmadosConDetalle(@Param("estado") EstadoPago estado);
 }

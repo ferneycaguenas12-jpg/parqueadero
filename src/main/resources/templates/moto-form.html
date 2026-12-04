@@ -86,6 +86,12 @@
                         <button type="button" class="btn btn-outline-ink" data-step="1" data-target="cantidad"
                                 aria-label="Más">+</button>
                     </div>
+                    <div class="col-12 col-sm-6 field">
+                        <label th:for="'fechaPago'">Fecha del pago</label>
+                        <input class="form-control" type="date" th:field="*{fechaPago}">
+                    </div>
+
+
                 </div>
                 <div class="col-12 field">
                     <label>Método de pago</label>

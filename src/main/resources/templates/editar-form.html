@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar registro · Parqueadero</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/forms.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: nav('motos')}"></th:block>
+
+<main class="app-main">
+    <div class="page-head">
+        <div>
+            <h1>Editar registro</h1>
+            <div class="page-sub">Corrige los datos del cliente, la moto o el plan</div>
+        </div>
+    </div>
+
+    <div class="notice notice-ok" th:if="${mensaje}">
+        <i class="bi bi-check-circle"></i><span th:text="${mensaje}"></span></div>
+    <div class="notice notice-bad" th:if="${error}">
+        <i class="bi bi-exclamation-triangle"></i><span th:text="${error}"></span></div>
+    <div class="notice notice-bad" th:if="${#fields.hasErrors('${form.*}')}">
+        <i class="bi bi-exclamation-triangle"></i>
+        <div><div th:each="e : ${#fields.errors('${form.*}')}" th:text="${e}"></div></div>
+    </div>
+
+    <form class="form-grid" th:action="@{/editar/{id}(id=${suscripcionId})}" th:object="${form}"
+          method="post" data-once>
+
+        <section class="form-card">
+            <h2>Cliente</h2>
+            <div class="row g-3">
+                <div class="col-12 field">
+                    <label th:for="'nombre'">Nombre completo</label>
+                    <input class="form-control" th:field="*{nombre}" autocomplete="off">
+                </div>
+                <div class="col-6 field">
+                    <label th:for="'telefono'">Celular</label>
+                    <input class="form-control" type="tel" inputmode="numeric" th:field="*{telefono}">
+                </div>
+                <div class="col-6 field">
+                    <label th:for="'documento'">Documento</label>
+                    <input class="form-control" inputmode="numeric" th:field="*{documento}">
+                </div>
+            </div>
+        </section>
+
+        <section class="form-card">
+            <h2>Moto y plan</h2>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 field">
+                    <label th:for="'placa'">Placa</label>
+                    <input class="form-control input-placa" th:field="*{placa}" data-placa maxlength="7"
+                           autocomplete="off">
+                </div>
+                <div class="col-12 col-sm-6 field">
+                    <label th:for="'valor'">Valor por periodo</label>
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input class="form-control" type="number" inputmode="numeric" min="0" step="1"
+                               th:field="*{valor}">
+                    </div>
+                    <div class="hint">Cambiar el valor no modifica los pagos ya registrados.</div>
+                </div>
+                <div class="col-12 field">
+                    <label>Plan</label>
+                    <div class="seg" role="radiogroup">
+                        <div class="seg-item" th:each="t : ${tipos}">
+                            <input type="radio" class="seg-input" th:field="*{tipo}" th:value="${t}">
+                            <label class="seg-label" th:for="${#ids.prev('tipo')}" th:text="${t}"></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 field">
+                    <label th:for="'fechaIngreso'">Fecha de ingreso</label>
+                    <input class="form-control" type="date" th:field="*{fechaIngreso}">
+                </div>
+                <div class="col-12 col-sm-6 field">
+                    <label th:for="'fechaVencimiento'">Vence</label>
+                    <input class="form-control" type="date" th:field="*{fechaVencimiento}">
+                </div>
+                <div class="col-12">
+                    <div class="hint">La fecha de vencimiento decide si la moto aparece al día o morosa.
+                        Si el error fue en un pago, mejor anúlalo en el historial de abajo.</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <a class="btn btn-outline-ink" th:href="@{/motos}">Cancelar</a>
+            <button class="btn btn-accent btn-lg" type="submit">Guardar cambios</button>
+        </div>
+    </form>
+
+    <h2 class="section-title">Historial de pagos <span class="count" th:text="${#lists.size(pagos)}">0</span></h2>
+    <div class="tbl-wrap">
+        <table class="tbl table-stack">
+            <thead>
+            <tr><th>Fecha</th><th>Monto</th><th>Método</th><th>Periodo cubierto</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${pagos}">
+                <td data-label="Fecha" th:text="${#temporals.format(p.fecha, 'dd/MM/yyyy')}"></td>
+                <td data-label="Monto"
+                    th:text="${'$ ' + #numbers.formatDecimal(p.monto, 0, 'POINT', 0, 'COMMA')}"></td>
+                <td data-label="Método">
+                    <div th:text="${p.metodo}"></div>
+                    <small class="muted" th:if="${!#strings.isEmpty(p.referencia)}" th:text="${p.referencia}"></small>
+                </td>
+                <td data-label="Periodo"
+                    th:text="${#temporals.format(p.periodoDesde, 'dd/MM/yyyy') + ' → ' + #temporals.format(p.periodoHasta, 'dd/MM/yyyy')}"></td>
+                <td data-label="Estado">
+                    <span class="tag"
+                          th:classappend="${p.estado.name() == 'RECHAZADO' ? 'tag-paused' : 'tag-success'}"
+                          th:text="${p.estado.name() == 'RECHAZADO' ? 'ANULADO' : p.estado.name()}"></span>
+                </td>
+                <td class="cell-actions">
+                    <form class="d-inline" th:if="${p.id == ultimoPagoId}" method="post"
+                          th:action="@{/editar/{id}/pagos/{pagoId}/anular(id=${suscripcionId}, pagoId=${p.id})}"
+                          onsubmit="return confirm('¿Anular este pago? El vencimiento volverá a la fecha anterior.');">
+                        <button class="btn btn-sm btn-outline-ink" type="submit">
+                            <i class="bi bi-x-circle"></i> Anular</button>
+                    </form>
+                </td>
+            </tr>
+            <tr class="empty-row" th:if="${#lists.isEmpty(pagos)}">
+                <td colspan="6">Sin pagos registrados.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

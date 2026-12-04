@@ -1,0 +1,9 @@
+.stats-two { grid-template-columns: repeat(2, 1fr); margin-bottom: 1rem; }
+.month-nav { display: flex; gap: .4rem; align-items: center; }
+.month-nav .form-control { width: 170px; }
+.mes-link { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.tbl tr.is-sel td { background: #fbf3dc; }
+@media (max-width: 767.98px) {
+  .stats-two { grid-template-columns: 1fr; }
+  .table-stack tr.is-sel { background: #fbf3dc; }
+}
