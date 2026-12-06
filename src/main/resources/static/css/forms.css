@@ -26,3 +26,4 @@
 
 .client-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .client-card .nombre { font-size: 1.1rem; font-weight: 600; }
+.hint { font-size: .82rem; color: var(--muted); margin-top: .3rem; }

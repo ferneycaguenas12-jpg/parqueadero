@@ -45,12 +45,12 @@
     </nav>
 </th:block>
 
-<!-- Botones de cada fila (Pagar + WhatsApp) -->
+<!-- Botones de cada fila (Pagar, WhatsApp, Pausar/Reactivar, Editar) -->
 <th:block th:fragment="acciones(f)">
     <th:block th:if="${f.pausada}">
         <form class="d-inline" th:action="@{/motos/{id}/reactivar(id=${f.motoId})}" method="post"
               th:data-confirm="${'¿Reactivar la moto ' + f.placa + '? Su ciclo de cobro empezará hoy.'}">
-            <button class="btn btn-sm btn-ink" type="submit"><i class="bi bi-play-circle"></i> Reactivar</button>
+            <button class="btn btn-sm btn-resume" type="submit"><i class="bi bi-play-circle"></i> Reactivar</button>
         </form>
     </th:block>
     <th:block th:unless="${f.pausada}">
@@ -60,30 +60,18 @@
            target="_blank" rel="noopener" aria-label="Enviar WhatsApp"><i class="bi bi-whatsapp"></i></a>
         <form class="d-inline" th:action="@{/motos/{id}/pausar(id=${f.motoId})}" method="post"
               th:data-confirm="${'¿Pausar la moto ' + f.placa + '? Dejará de contar como activa y no saldrá en morosos.'}">
-            <button class="btn btn-sm btn-outline-ink" type="submit" title="Pausar (la moto ya no está)"
-                    aria-label="Pausar"><i class="bi bi-pause-circle"></i></button>
+            <button class="btn btn-sm btn-pause" type="submit" title="Pausar (la moto ya no está)"
+                    aria-label="Pausar"><i class="bi bi-pause-circle"></i><span class="btn-label"> Pausar</span></button>
         </form>
     </th:block>
-    <a class="btn btn-sm btn-outline-ink" th:href="@{/editar/{id}(id=${f.suscripcionId})}"
-       title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i></a>
-</th:block>
-    <th:block th:unless="${f.pausada}">
-        <a class="btn btn-sm btn-ink" th:href="@{/pagos/nuevo(suscripcionId=${f.suscripcionId})}">
-            <i class="bi bi-cash-coin"></i> Pagar</a>
-        <a class="btn btn-sm btn-outline-ink" th:if="${f.whatsapp != null}" th:href="${f.whatsapp}"
-           target="_blank" rel="noopener" aria-label="Enviar WhatsApp"><i class="bi bi-whatsapp"></i></a>
-        <form class="d-inline" th:action="@{/motos/{id}/pausar(id=${f.motoId})}" method="post"
-              th:data-confirm="${'¿Pausar la moto ' + f.placa + '? Dejará de contar como activa y no saldrá en morosos.'}">
-            <button class="btn btn-sm btn-outline-ink" type="submit" title="Pausar (la moto ya no está)"
-                    aria-label="Pausar"><i class="bi bi-pause-circle"></i></button>
-        </form>
-    </th:block>
+    <a class="btn btn-sm btn-edit" th:href="@{/editar/{id}(id=${f.suscripcionId})}"
+       title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i><span class="btn-label"> Editar</span></a>
 </th:block>
 
 <!-- Scripts comunes -->
 <th:block th:fragment="scripts">
     <script th:src="@{/js/app.js}"></script>
 </th:block>
-.hint { font-size: .82rem; color: var(--muted); margin-top: .3rem; }
+
 </body>
 </html>

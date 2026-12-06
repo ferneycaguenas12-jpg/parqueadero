@@ -125,8 +125,24 @@ a { color: inherit; text-decoration: none; }
   .table-stack .empty-row td::before { content: none; }
 }
 
+
+
 .tag-paused { background: #e9e7e0; color: #5b6470; }
 tr.is-paused td { color: var(--muted); }
 tr.is-paused .placa { opacity: .6; }
 .cell-actions form { display: inline; }
 @media (max-width: 767.98px) { .table-stack td.cell-actions { flex-wrap: wrap; } }
+
+:root { --edit: #2f6690; --edit-bg: #e8f0f7; --pause: #8a5a00; --pause-bg: #fbefd5; }
+
+.btn-edit { background: #fff; border: 1px solid #9db8cf; color: var(--edit); }
+.btn-edit:hover, .btn-edit:focus { background: var(--edit-bg); border-color: var(--edit); color: var(--edit); }
+
+.btn-pause { background: #fff; border: 1px solid #e3c071; color: var(--pause); }
+.btn-pause:hover, .btn-pause:focus { background: var(--pause-bg); border-color: var(--accent); color: var(--pause); }
+
+.btn-resume { background: var(--ok); border: 1px solid var(--ok); color: #fff; }
+.btn-resume:hover, .btn-resume:focus { background: #256a41; border-color: #256a41; color: #fff; }
+
+.btn-label { display: none; }
+@media (max-width: 767.98px) { .btn-label { display: inline; } }
